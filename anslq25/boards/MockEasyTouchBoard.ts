@@ -2,13 +2,13 @@ import { logger } from "../../logger/Logger";
 import { Inbound, Outbound, Protocol } from "../../controller/comms/messages/Messages";
 import { MockSystemCommands, MockSystemBoard, MockCircuitCommands, MockScheduleCommands, MockHeaterCommands, MockValveCommands, MockRemoteCommands, MockPumpCommands } from "./MockSystemBoard";
 import { BodyTempState, state } from "../../controller/State";
-import { ControllerType, Heater, PoolSystem, PumpCircuit, sys } from "../../controller/Equipment";
+import { ControllerType, Heater, PumpCircuit, sys } from "../../controller/Equipment";
 import { byteValueMap } from "../../controller/boards/SystemBoard";
 import { conn } from "../../controller/comms/Comms";
 import { Timestamp, utils } from "../../controller/Constants";
 export class MockEasyTouch extends MockSystemBoard {
-  constructor(system: PoolSystem) {
-    super(system);
+  constructor() {
+    super();
     this.valueMaps.expansionBoards = new byteValueMap([
       [0, { name: 'ET28', part: 'ET2-8', desc: 'EasyTouch2 8', circuits: 8, shared: true }],
       [1, { name: 'ET28P', part: 'ET2-8P', desc: 'EasyTouch2 8P', circuits: 8, single: true, shared: false }],

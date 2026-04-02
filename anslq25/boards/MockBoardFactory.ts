@@ -21,7 +21,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { MockEasyTouch } from './MockEasyTouchBoard';
 import { MockSystemBoard } from './MockSystemBoard';
 import { ControllerType } from '../../controller/Constants';
-import { PoolSystem } from 'controller/Equipment';
 // import { MockAquaLinkBoard } from './MockAquaLinkBoard';
 // import { MockSunTouchBoard } from "./MockSunTouchBoard";
 
@@ -29,7 +28,7 @@ import { PoolSystem } from 'controller/Equipment';
 export class MockBoardFactory {
     // Factory create the system board from the controller type.  Resist storing
     // the pool system as this can cause a leak.  The PoolSystem object already has a reference to this.
-    public static fromControllerType(ct: ControllerType, system: PoolSystem) {
+    public static fromControllerType(ct: ControllerType) {
         switch (ct) {
             // case ControllerType.IntelliCenter:
             //     return new MockIntelliCenterBoard(system);
@@ -38,13 +37,13 @@ export class MockBoardFactory {
             // case ControllerType.IntelliCom:
             //     return new MockIntelliComBoard(system);
             case ControllerType.EasyTouch:
-                return new MockEasyTouch(system);
+                return new MockEasyTouch();
             // case ControllerType.AquaLink:
             //     return new MockAquaLinkBoard(system);
             // case ControllerType.SunTouch:
             //     return new MockSunTouchBoard(system);
         }
-        return new MockSystemBoard(system);
+        return new MockSystemBoard();
     }
 
 }

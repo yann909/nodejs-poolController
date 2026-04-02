@@ -18,13 +18,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import * as extend from 'extend';
 import { EventEmitter } from 'events';
 import { EasyTouchBoard } from './EasyTouchBoard';
-import { sys, PoolSystem } from '../Equipment';
+import { sys } from '../Equipment';
 import { byteValueMap } from './SystemBoard';
 import { state } from '../State';
 
 export class IntelliComBoard extends EasyTouchBoard {
-    constructor(system: PoolSystem) {
-        super(system); // graph chain to EasyTouchBoard constructor.
+    constructor() {
+        super();
         this.valueMaps.expansionBoards = new byteValueMap([
             [11, { name: 'INTCOM2', part: 'INTCOM2', desc: 'IntelliComm II', circuits: 6, shared: true }]
         ]);

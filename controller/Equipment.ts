@@ -207,8 +207,8 @@ export class PoolSystem implements IPoolSystem {
         this.chemControllers = new ChemControllerCollection(this.data, 'chemControllers');
         this.chemDosers = new ChemDoserCollection(this.data, 'chemDosers');
         this.filters = new FilterCollection(this.data, 'filters');
-        this.board = BoardFactory.fromControllerType(this.controllerType, this);
-        this.anslq25Board = MockBoardFactory.fromControllerType(this.data.anslq25.controllerType, this);
+        this.board = BoardFactory.fromControllerType(this.controllerType);
+        this.anslq25Board = MockBoardFactory.fromControllerType(this.data.anslq25.controllerType);
     }
     // This performs a safe load of the config file.  If the file gets corrupt or actually does not exist
     // it will not break the overall system and allow hardened recovery.
@@ -239,7 +239,7 @@ export class PoolSystem implements IPoolSystem {
         if (this.controllerType === ControllerType.Nixie) {
             (async () => {
                 await this.board.closeAsync();
-                this.board = BoardFactory.fromControllerType(ControllerType.Nixie, this);
+                this.board = BoardFactory.fromControllerType(ControllerType.Nixie);
                 let board = sys.board as NixieBoard;
                 await board.initNixieBoard();
             })();
@@ -257,7 +257,7 @@ export class PoolSystem implements IPoolSystem {
             state.equipment.controllerType = ControllerType.Unknown;
             this.controllerType = ControllerType.Unknown;
             state.status = 0;
-            this.board = BoardFactory.fromControllerType(ControllerType.Unknown, this);
+            this.board = BoardFactory.fromControllerType(ControllerType.Unknown);
             setTimeout(function () { state.status = 0; conn.resumeAll(); }, 0);
         }
         */
@@ -273,7 +273,7 @@ export class PoolSystem implements IPoolSystem {
             this.data.anslq25.controllerType = val;
             //EquipmentStateMessage.initDefaults();
             // We are actually changing the config so lets clear out all the data.
-            this.anslq25Board = MockBoardFactory.fromControllerType(val, this);
+            this.anslq25Board = MockBoardFactory.fromControllerType(val);
             //if (this.data.anslq25.controllerType === ControllerType.Unknown) setTimeout(() => { self.initNixieController(); }, 7500);
         }
     }
@@ -290,7 +290,7 @@ export class PoolSystem implements IPoolSystem {
             EquipmentStateMessage.initDefaults();
            
             // We are actually changing the config so lets clear out all the data.
-            this.board = BoardFactory.fromControllerType(val, this);
+            this.board = BoardFactory.fromControllerType(val);
             if (this.data.controllerType === ControllerType.Unknown) {
                 if (this._startOCPTimer) clearTimeout(this._startOCPTimer);
                 this._startOCPTimer = null;
@@ -342,7 +342,7 @@ export class PoolSystem implements IPoolSystem {
                 break;
         }
     }
-    public board: SystemBoard = new SystemBoard(this);
+    public board: SystemBoard = new SystemBoard();
     public anslq25Board: MockSystemBoard; // = new MockSystemBoard(this);
     public ncp: NixieControlPanel = new NixieControlPanel();
     public processVersionChanges(ver: ConfigVersion) { this.board.requestConfiguration(ver); }

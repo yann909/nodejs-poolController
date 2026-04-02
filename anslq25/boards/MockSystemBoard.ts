@@ -20,7 +20,7 @@ import { logger } from "../../logger/Logger";
 import { setTimeout as setTimeoutSync } from 'timers';
 import { Inbound, Outbound, Protocol } from "../../controller/comms/messages/Messages";
 import { byteValueMap, byteValueMaps, SystemBoard } from "../../controller/boards/SystemBoard";
-import { Anslq25, PoolSystem, sys } from "../../controller/Equipment";
+import { Anslq25, sys } from "../../controller/Equipment";
 import { ControllerType, utils } from "../../controller/Constants";
 import { conn } from "../../controller/comms/Comms";
 import { MockEasyTouch } from "./MockEasyTouchBoard";
@@ -30,7 +30,7 @@ export class MockSystemBoard {
   protected _statusTimer: NodeJS.Timeout;
   protected _statusCheckRef: number = 0;
   protected _statusInterval: number = 5000;
-  constructor(system: PoolSystem) {
+  constructor() {
     // sys.anslq25.portId = 0; // pass this in.
     setTimeout(() => {
       this.processStatusAsync().then(() => { });

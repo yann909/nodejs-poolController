@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import * as extend from 'extend';
 import { EventEmitter } from 'events';
 import { EasyTouchBoard, TouchConfigQueue, GetTouchConfigCategories, TouchCircuitCommands } from './EasyTouchBoard';
-import { sys, PoolSystem, Circuit, ICircuit } from '../Equipment';
+import { sys, Circuit, ICircuit } from '../Equipment';
 import { byteValueMap, EquipmentIdRange } from './SystemBoard';
 import { state, ICircuitState } from '../State';
 import { logger } from '../../logger/Logger';
@@ -28,8 +28,8 @@ import { InvalidEquipmentIdError } from "../Errors";
 import { utils } from "../Constants";
 
 export class SunTouchBoard extends EasyTouchBoard {
-    constructor(system: PoolSystem) {
-        super(system); // graph chain to EasyTouchBoard constructor.
+    constructor() {
+        super();
         this.valueMaps.expansionBoards = new byteValueMap([
             [41, { name: 'stshared', part: '520820', desc: 'Pool and Spa controller', bodies: 2, valves: 4, circuits: 5, single: false, shared: true, dual: false, features: 4, chlorinators: 1, chemControllers: 1 }],
             [40, { name: 'stsingle', part: '520819', desc: 'Pool or Spa controller', bodies: 2, valves: 4, circuits: 5, single: true, shared: true, dual: false, features: 4, chlorinators: 1, chemControllers: 1 }]

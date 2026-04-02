@@ -19,15 +19,15 @@ import { byteValueMap, EquipmentIdRange, } from './SystemBoard';
 import { logger } from '../../logger/Logger';
 import { EasyTouchBoard, TouchConfigQueue, GetTouchConfigCategories, TouchCircuitCommands } from './EasyTouchBoard';
 import { state, ICircuitGroupState } from '../State';
-import { PoolSystem, sys, ExpansionPanel, Equipment } from '../Equipment';
+import { sys, ExpansionPanel, Equipment } from '../Equipment';
 
 import { conn } from '../comms/Comms';
 import { InvalidEquipmentDataError } from '../Errors';
 import { log } from 'winston';
 
 export class IntelliTouchBoard extends EasyTouchBoard {
-    constructor(system: PoolSystem) {
-        super(system);
+    constructor() {
+        super();
         // Circuits even in single body IntelliTouch always start at 1.
         this.equipmentIds.circuits.start = 1;
         this.equipmentIds.features.start = 41;

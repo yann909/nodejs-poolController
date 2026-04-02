@@ -21,7 +21,6 @@ import { IntelliComBoard } from './IntelliComBoard';
 import { EasyTouchBoard } from './EasyTouchBoard';
 import { SystemBoard } from './SystemBoard';
 import { ControllerType } from '../Constants';
-import { PoolSystem } from '../Equipment';
 import { NixieBoard } from './NixieBoard';
 import { AquaLinkBoard } from './AquaLinkBoard';
 import { SunTouchBoard } from "./SunTouchBoard";
@@ -30,24 +29,24 @@ import { SunTouchBoard } from "./SunTouchBoard";
 export class BoardFactory {
     // Factory create the system board from the controller type.  Resist storing
     // the pool system as this can cause a leak.  The PoolSystem object already has a reference to this.
-    public static fromControllerType(ct: ControllerType, system: PoolSystem) {
+    public static fromControllerType(ct: ControllerType) {
         switch (ct) {
             case ControllerType.IntelliCenter:
-                return new IntelliCenterBoard(system);
+                return new IntelliCenterBoard();
             case ControllerType.IntelliTouch:
-                return new IntelliTouchBoard(system);
+                return new IntelliTouchBoard();
             case ControllerType.IntelliCom:
-                return new IntelliComBoard(system);
+                return new IntelliComBoard();
             case ControllerType.EasyTouch:
-                return new EasyTouchBoard(system);
+                return new EasyTouchBoard();
             case ControllerType.Nixie:
-                return new NixieBoard(system);
+                return new NixieBoard();
             case ControllerType.AquaLink:
-                return new AquaLinkBoard(system);
+                return new AquaLinkBoard();
             case ControllerType.SunTouch:
-                return new SunTouchBoard(system);
+                return new SunTouchBoard();
         }
-        return new SystemBoard(system);
+        return new SystemBoard();
     }
 
 }

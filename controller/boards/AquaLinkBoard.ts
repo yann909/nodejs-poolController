@@ -20,15 +20,15 @@ import { logger } from '../../logger/Logger';
 import { Message, Outbound, Protocol, Response } from '../comms/messages/Messages';
 import { BodyCommands, byteValueMap, ChemControllerCommands, ChlorinatorCommands, CircuitCommands, ConfigQueue, ConfigRequest, EquipmentIdRange, FeatureCommands, HeaterCommands, PumpCommands, ScheduleCommands, SystemBoard, SystemCommands } from './SystemBoard';
 import { BodyTempState, ChlorinatorState, ICircuitGroupState, ICircuitState, LightGroupState, state } from '../State';
-import { Body, ChemController, ConfigVersion, EggTimer, Feature, Heater, ICircuit, LightGroup, LightGroupCircuit, PoolSystem, Pump, Schedule, sys } from '../Equipment';
+import { Body, ChemController, ConfigVersion, EggTimer, Feature, Heater, ICircuit, LightGroup, LightGroupCircuit, Pump, Schedule, sys } from '../Equipment';
 import { EquipmentTimeoutError, InvalidEquipmentDataError, InvalidEquipmentIdError, InvalidOperationError } from '../Errors';
 import { conn } from '../comms/Comms';
 import { ncp } from "../nixie/Nixie";
 import { utils } from '../Constants';
 
 export class AquaLinkBoard extends SystemBoard {
-    constructor(system: PoolSystem) {
-        super(system);
+    constructor() {
+        super();
         this.equipmentIds.features.start = 41;
         this.equipmentIds.features.end = 50;
         this.valueMaps.expansionBoards = new byteValueMap([
