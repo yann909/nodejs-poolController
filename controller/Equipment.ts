@@ -1803,6 +1803,13 @@ export class Heater extends EqItem {
     public set minCycleTime(val: number) { this.setDataVal('minCycleTime', val); }
     public get deviceBinding(): string { return this.data.deviceBinding; }
     public set deviceBinding(val: string) { this.setDataVal('deviceBinding', val); }
+    // Cold room (CoolBot-like) cooling stabilization properties
+    public get coolingDeadband(): number { return typeof this.data.coolingDeadband !== 'undefined' ? this.data.coolingDeadband : 2; }
+    public set coolingDeadband(val: number) { this.setDataVal('coolingDeadband', val); }
+    public get minCoolingOnTime(): number { return typeof this.data.minCoolingOnTime !== 'undefined' ? this.data.minCoolingOnTime : 300; }
+    public set minCoolingOnTime(val: number) { this.setDataVal('minCoolingOnTime', val); }
+    public get minCoolingOffTime(): number { return typeof this.data.minCoolingOffTime !== 'undefined' ? this.data.minCoolingOffTime : 180; }
+    public set minCoolingOffTime(val: number) { this.setDataVal('minCoolingOffTime', val); }
 }
 export class CoverCollection extends EqItemCollection<Cover> {
     constructor(data: any, name?: string) { super(data, name || "covers"); }

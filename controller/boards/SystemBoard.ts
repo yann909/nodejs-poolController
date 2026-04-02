@@ -4289,53 +4289,75 @@ export class HeaterCommands extends BoardCommands {
                                         }
                                         break;
                                     case 'ultratemp':
-                                        // There is a temperature differential setting on UltraTemp.  This is how
-                                        // much the water temperature needs to drop below the set temperature, for the heater
-                                        // to start up again.  For instance, if the set temperature and the water temperature is 82 and then the
-                                        // heater will shut off and not turn on again until the water temperature = setpoint - differentialTemperature.
-                                        // This is the default operation on IntelliCenter and it appears to simply not start on the setpoint.  We can do better
-                                        // than this by heating 1 degree past the setpoint then applying this rule for 30 minutes.  This allows for a more
-                                        // responsive heater.
-                                        // 
-                                        // For Ultratemp we need to determine whether the differential temp
-                                        // is within range.  The other thing that needs to be calculated here is
-                                        // whether Ultratemp can effeciently heat the pool.
+                                        // CoolBot-like cooling stabilization for cold room use.
+                                        // Uses configurable deadband and anti-short-cycle timers to keep
+                                        // temperature stable around the coolSetpoint (e.g. 5-6°C).
+                                        //
+                                        // Parameters (configured on heater):
+                                        //   coolingDeadband (default 2°): defines the range around coolSetpoint
+                                        //     - Start cooling when temp > coolSetpoint + deadband (e.g. 8°C)
+                                        //     - Stop cooling when temp < coolSetpoint - deadband (e.g. 4°C)
+                                        //   minCoolingOnTime (default 300s / 5min): compressor minimum run time
+                                        //   minCoolingOffTime (default 180s / 3min): compressor minimum off time
+                                        //   differentialTemp: used as heating hysteresis (unchanged)
                                         if (mode === 'ultratemp' || mode === 'ultratemppref') {
+                                            let now = new Date().getTime();
+                                            let deadband = heater.coolingDeadband;
+                                            let minOnTime = heater.minCoolingOnTime * 1000;
+                                            let minOffTime = heater.minCoolingOffTime * 1000;
                                             if (hstate.isOn) {
-                                                // For the preference mode we will try to reach the setpoint for a period of time then
-                                                // switch over to the gas heater.  Our algorithm for this is to check the rate of
-                                                // change when the heater first kicks on.  If we go for longer than an hour and still
-                                                // haven't reached the setpoint then we will switch to gas.
+                                                // --- HEATER/COOLER IS CURRENTLY ON ---
                                                 if (mode === 'ultratemppref' &&
                                                     typeof hstate.startTime !== 'undefined' &&
-                                                    hstate.startTime.getTime() < new Date().getTime() - (60 * 60 * 1000))
+                                                    hstate.startTime.getTime() < now - (60 * 60 * 1000))
                                                     break;
-                                                // If the heater is already on we will heat to 1 degree past the setpoint.
-                                                if (body.temp - 1 < cfgBody.heatSetpoint) {
+
+                                                // COOLING MODE: Check if we should keep cooling
+                                                if (hstate.isCooling && heater.coolingEnabled) {
+                                                    // Enforce minimum run time to protect compressor
+                                                    let runningFor = typeof hstate.startTime !== 'undefined' ? now - hstate.startTime.getTime() : minOnTime;
+                                                    if (runningFor < minOnTime) {
+                                                        // Still within minimum run time, keep cooling
+                                                        isOn = true;
+                                                        body.heatStatus = sys.board.valueMaps.heatStatus.getValue('hpcool');
+                                                        isHeating = false;
+                                                        isCooling = true;
+                                                    }
+                                                    else if (body.temp > cfgBody.coolSetpoint - deadband) {
+                                                        // Temperature hasn't reached lower threshold yet, keep cooling
+                                                        isOn = true;
+                                                        body.heatStatus = sys.board.valueMaps.heatStatus.getValue('hpcool');
+                                                        isHeating = false;
+                                                        isCooling = true;
+                                                    }
+                                                    // else: temp is below lower threshold, stop cooling (isOn stays false)
+                                                }
+                                                // HEATING MODE: keep original logic
+                                                else if (body.temp - 1 < cfgBody.heatSetpoint) {
                                                     isOn = true;
                                                     body.heatStatus = sys.board.valueMaps.heatStatus.getValue('hpheat');
                                                     isHeating = true;
                                                     isCooling = false;
                                                 }
-                                                else if (body.temp + 1 > cfgBody.coolSetpoint && heater.coolingEnabled) {
-                                                    isOn = true;
-                                                    body.heatStatus = sys.board.valueMaps.heatStatus.getValue('hpcool');
-                                                    isHeating = false;
-                                                    isCooling = true;
-                                                }
                                             }
                                             else {
-                                                let delayStart = typeof hstate.endTime !== 'undefined' ? (hstate.endTime.getTime() + (30 * 60 * 1000)) > new Date().getTime() : false;
-                                                // The heater is not currently on lets turn it on if we pass all the criteria.
-                                                if ((body.temp < cfgBody.heatSetpoint && !delayStart)
+                                                // --- HEATER/COOLER IS CURRENTLY OFF ---
+                                                // Use minCoolingOffTime instead of hardcoded 30min delay
+                                                let offFor = typeof hstate.endTime !== 'undefined' ? now - hstate.endTime.getTime() : minOffTime;
+                                                let delayCooling = offFor < minOffTime;
+                                                let delayHeating = typeof hstate.endTime !== 'undefined' ? (hstate.endTime.getTime() + (30 * 60 * 1000)) > now : false;
+
+                                                // HEATING: unchanged logic
+                                                if ((body.temp < cfgBody.heatSetpoint && !delayHeating)
                                                     || body.temp + heater.differentialTemp < cfgBody.heatSetpoint) {
                                                     isOn = true;
                                                     body.heatStatus = sys.board.valueMaps.heatStatus.getValue('hpheat');
                                                     isHeating = true;
                                                     isCooling = false;
                                                 }
-                                                else if (body.temp > cfgBody.coolSetpoint && heater.coolingEnabled) {
-                                                    if (!delayStart || body.temp - heater.differentialTemp > cfgBody.coolSetpoint) {
+                                                // COOLING: only start when temp exceeds upper threshold AND min off time elapsed
+                                                else if (heater.coolingEnabled && body.temp > cfgBody.coolSetpoint + deadband) {
+                                                    if (!delayCooling) {
                                                         isOn = true;
                                                         body.heatStatus = sys.board.valueMaps.heatStatus.getValue('hpcool');
                                                         isHeating = false;
